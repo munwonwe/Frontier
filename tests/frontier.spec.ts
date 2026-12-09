@@ -108,3 +108,26 @@ test('gallery visibility can be managed from the demo admin',async({page})=>{
   await expect(page.locator('.gallery-grid button')).toHaveCount(5)
   await expect(page.getByRole('button',{name:'여행',exact:true})).toHaveCount(0)
 })
+
+test('all standalone pages survive refresh, and demo areas disclose their data',async({page})=>{
+  await page.goto('members/')
+  await expect(page.getByText('가상 회원 데이터가 이 브라우저에 저장됩니다.',{exact:false})).toBeVisible()
+  await page.getByRole('button',{name:'ADMIN',exact:true}).click()
+  for(const route of routes){
+    await page.goto(route?route+'/':'./')
+    const heading=await page.locator('h1').innerText()
+    const refreshed=await page.reload()
+    expect(refreshed?.status()).toBe(200)
+    await expect(page.locator('h1')).toHaveText(heading)
+    if(route==='finance')await expect(page.getByText('예시 재정 데이터',{exact:false})).toBeVisible()
+    if(route==='admin')await expect(page.getByText('가상 데이터로 공지, 일정과 회원 정보를 관리하세요.')).toBeVisible()
+  }
+  await page.goto('./')
+  const hero=await page.locator('.hero-photo').evaluate(element=>{
+    const url=getComputedStyle(element).backgroundImage.slice(5,-2)
+    const image=new Image()
+    image.src=url
+    return image.decode().then(()=>image.naturalWidth)
+  })
+  expect(hero).toBeGreaterThan(0)
+})
