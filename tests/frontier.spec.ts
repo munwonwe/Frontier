@@ -12,7 +12,17 @@ for(const width of [1920,1440,1280,1024,768,430,390,360]) {
       const response=await page.goto(route?route+'/':'./')
       expect(response?.status()).toBe(200)
       await expect(page.locator('h1')).toBeVisible()
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      const layout=await page.evaluate(()=>{
+        const root=document.documentElement
+        const overflowing=root.scrollWidth>innerWidth
+          ? [...document.querySelectorAll('body *')]
+              .filter(e=>e.getBoundingClientRect().right>innerWidth+1)
+              .slice(0,12)
+              .map(e=>`${e.tagName}.${e.getAttribute('class')??''}=${Math.round(e.getBoundingClientRect().right)}`)
+          : []
+        return { width:root.scrollWidth, viewport:innerWidth, overflowing }
+      })
+      expect(layout.width,`${route||'home'}: ${JSON.stringify(layout)}`).toBeLessThanOrEqual(width)
       for(const img of await page.locator('img').all()){
         await img.scrollIntoViewIfNeeded()
         await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
