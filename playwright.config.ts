@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'tests',
   testMatch: '**/*.spec.ts',
   workers: 2,
+  reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   use: {
     baseURL: publicUrl ? publicUrl.replace(/\/?$/, '/') : localUrl,
     launchOptions: process.env.FRONTIER_CHROMIUM ? {executablePath:process.env.FRONTIER_CHROMIUM,args:['--no-sandbox']} : {},

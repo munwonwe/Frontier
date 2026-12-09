@@ -88,7 +88,7 @@ test('keyboard gallery, notice filter, organization and board',async({page})=>{
 test('mobile navigation and brand intro',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto('./')
+  await page.goto('./',{waitUntil:'domcontentloaded'})
   await page.getByRole('button',{name:'인트로 건너뛰기'}).click()
   await page.getByRole('button',{name:'메뉴 열기'}).click()
   await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'SCHEDULE'}).click()
