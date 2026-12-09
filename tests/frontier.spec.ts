@@ -118,7 +118,7 @@ test('all standalone pages survive refresh, and demo areas disclose their data',
     const heading=await page.locator('h1').innerText()
     const refreshed=await page.reload()
     expect(refreshed?.status()).toBe(200)
-    await expect(page.locator('h1')).toHaveText(heading)
+    await expect.poll(()=>page.locator('h1').innerText()).toBe(heading)
     if(route==='finance')await expect(page.getByText('예시 재정 데이터',{exact:false})).toBeVisible()
     if(route==='admin')await expect(page.getByText('가상 데이터로 공지, 일정과 회원 정보를 관리하세요.')).toBeVisible()
   }
